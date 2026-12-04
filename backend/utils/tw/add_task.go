@@ -24,7 +24,7 @@ func AddTaskToTaskwarrior(req models.AddTaskRequestBody, dueDate string) error {
 		return err
 	}
 
-	cmdArgs := []string{"add", req.Description}
+	cmdArgs := []string{"add"}
 	if req.Project != "" {
 		cmdArgs = append(cmdArgs, "project:"+req.Project)
 	}
@@ -70,6 +70,10 @@ func AddTaskToTaskwarrior(req models.AddTaskRequestBody, dueDate string) error {
 			}
 		}
 	}
+
+	// The description goes last, after "--", so Taskwarrior does not read a
+	// description such as "+urgent" or "project:home" as a tag or attribute.
+	cmdArgs = append(cmdArgs, "--", req.Description)
 
 	if err := utils.ExecTaskInDir(tempDir, cmdArgs...); err != nil {
 		return fmt.Errorf("failed to add task: %v\n %v", err, cmdArgs)

@@ -31,10 +31,6 @@ func EditTaskInTaskwarrior(
 
 	modifyArgs := []string{taskUUID, "modify"}
 
-	if description != "" {
-		modifyArgs = append(modifyArgs, description)
-	}
-
 	if project != "" {
 		modifyArgs = append(modifyArgs, "project:"+project)
 	}
@@ -82,6 +78,12 @@ func EditTaskInTaskwarrior(
 		} else {
 			modifyArgs = append(modifyArgs, "+"+tag)
 		}
+	}
+
+	// The description goes last, after "--", so Taskwarrior does not read a
+	// description such as "+urgent" or "project:home" as a tag or attribute.
+	if description != "" {
+		modifyArgs = append(modifyArgs, "--", description)
 	}
 
 	if err := utils.ExecTaskInDir(tempDir, modifyArgs...); err != nil {
