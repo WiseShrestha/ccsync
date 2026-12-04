@@ -88,7 +88,10 @@ func EditTaskInTaskwarrior(
 		return fmt.Errorf("failed to edit task: %v", err)
 	}
 
-	if len(annotations) > 0 {
+	// A nil slice means the client did not send annotations, so leave them as
+	// they are. An empty slice means the user removed them all, so the existing
+	// annotations still have to be denotated.
+	if annotations != nil {
 		output, err := utils.ExecTaskOutputInDir(tempDir, taskUUID, "export")
 		if err == nil {
 			var tasks []map[string]interface{}
